@@ -35,6 +35,7 @@ from ..utils import (
     create_coordination_values,
     get_conf_cells,
     get_matches,
+    get_obs_count,
     get_ome_tiff_metadata,
     get_segmentation_alignment_scale,
 )
@@ -316,7 +317,7 @@ class SPRMAnnDataViewConfBuilder(SPRMViewConfBuilder):
         if z is None:
             return 0
         if "obs" in z and "_index" in z["obs"]:
-            return z["obs"]["_index"].shape[0]
+            return get_obs_count(z["obs"])
         if "obsm" in z and "xy" in z["obsm"]:
             return z["obsm"]["xy"].shape[0]
         return 0  # pragma: no cover
