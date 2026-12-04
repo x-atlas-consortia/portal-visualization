@@ -166,6 +166,30 @@ def obs_has_column(zroot, col_name: str, obs_path: str = "obs") -> bool:
     return col_name in grp
 
 
+def get_obs_count(obs) -> int:
+    """Return the number of observations in an AnnData zarr obs group, read from its `_index`.
+
+    anndata writes a pandas nullable-string index as a `nullable-string-array` group,
+    which keeps the strings in its `values` array.
+
+    >>> import numpy as np
+    >>> import zarr
+    >>> obs = zarr.open_group().create_group("obs")
+    >>> obs["_index"] = np.array(["a", "b", "c"])
+    >>> get_obs_count(obs)
+    3
+    >>> nullable_obs = zarr.open_group().create_group("obs")
+    >>> index = nullable_obs.create_group("_index")
+    >>> index.attrs["encoding-type"] = "nullable-string-array"
+    >>> index["values"] = np.array(["a", "b"])
+    >>> index["mask"] = np.array([False, False])
+    >>> get_obs_count(nullable_obs)
+    2
+    """
+    index = obs["_index"]
+    return (index["values"] if isinstance(index, zarr.Group) else index).shape[0]
+
+
 def get_found_images_all(file_paths_found):
     found_images = [
         path

@@ -17,7 +17,7 @@ from vitessce import ViewType as vt
 
 from ..constants import MAX_OBS_FOR_HEATMAP, MULTIOMIC_ZARR_PATH, XENIUM_ZARR_PATH, ZARR_PATH, ZIP_ZARR_PATH
 from ..data_access import create_zarr_accessor
-from ..utils import get_conf_cells, obs_has_column
+from ..utils import get_conf_cells, get_obs_count, obs_has_column
 from ..view_layout import create_layout_config
 from .base_builders import ViewConfBuilder
 
@@ -101,7 +101,7 @@ class RNASeqAnnDataZarrViewConfBuilder(ViewConfBuilder):
             # The _index array contains the observation identifiers
             if "_index" in obs:
                 # Standard anndata zarr structure
-                return obs["_index"].shape[0]
+                return get_obs_count(obs)
             # Fallback: try to get from any obs column
             for key in obs:  # pragma: no cover
                 if hasattr(obs[key], "shape"):
@@ -795,7 +795,7 @@ class MultiomicAnndataZarrViewConfBuilder(RNASeqAnnDataZarrViewConfBuilder):
         if z is not None and "mod/rna/obs" in z:
             obs = z["mod/rna/obs"]
             if "_index" in obs:
-                return obs["_index"].shape[0]
+                return get_obs_count(obs)
             # Fallback: try to get from any obs column
             for key in obs:
                 if hasattr(obs[key], "shape"):
